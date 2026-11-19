@@ -184,17 +184,23 @@ def search(entry: dict[str, Any], ids: dict[str, Any]) -> list[Any]:
 # --------------------------------------------------------------------------- #
 # Alerts
 # --------------------------------------------------------------------------- #
-def telegram(text: str) -> bool:
-    """Send a message; return True only if Telegram accepted it."""
-    if not (TELEGRAM_TOKEN and TELEGRAM_CHAT_ID):
+def telegram(text: str, chat_id: str | int | None = None, token: str | None = None) -> bool:
+    """Send a message; return True only if Telegram accepted it.
+
+    With no chat_id/token it uses Tracie's personal bot and chat (the original
+    behavior). customers.py passes the SageVia bot token and a customer's chat.
+    """
+    token = token or TELEGRAM_TOKEN
+    chat_id = chat_id or TELEGRAM_CHAT_ID
+    if not (token and chat_id):
         log("Telegram not configured; would have sent a message.")
         if not QUIET:
             print(text)
         return False
     r = requests.post(
-        f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
+        f"https://api.telegram.org/bot{token}/sendMessage",
         json={
-            "chat_id": TELEGRAM_CHAT_ID,
+            "chat_id": chat_id,
             "text": text,
             "parse_mode": "HTML",
             "disable_web_page_preview": True,

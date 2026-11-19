@@ -30,3 +30,13 @@ watch:
 ```
 
 Set `paused: true` on an entry to stop watching it. Logs only show counts, never park names or dates.
+
+## SageVia customer alerts (`customers.py`)
+
+Runs in the same workflow, after your personal check, and is skipped until its three secrets exist.
+
+- **Watch list:** a Google Sheet published as CSV (`CUSTOMER_WATCHES_CSV_URL`). Columns: `code, name, provider, campground_ids, search, state, must_contain, start, end, min_nights, rv_length, book_url, status`. One row per watch. No emails or names in this sheet, only a sign-up code. Set `status` to `paused`, `booked` or `cancelled` to stop a row.
+- **Connecting Telegram:** the customer taps `https://t.me/<SageVia bot>?start=<code>` and presses Start. Within one run (5–15 min) the bot replies "You're connected." `/stop` turns alerts off.
+- **Alerts** come from the SageVia bot (`SAGEVIA_BOT_TOKEN`), same no-repeat rules as your personal alerts. If a customer watch fails 6 times in a row, *you* get a ⚠️ on your personal bot.
+- **Privacy:** logs show counts only; chat IDs and alert memory are encrypted with `STATE_KEY` before being cached.
+- **New sign-up code:** `python customers.py --new-code`.

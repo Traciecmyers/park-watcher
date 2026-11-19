@@ -59,3 +59,34 @@ jobs:
         with:
           path: state.json
           key: watch-state-v2-${{ github.run_id }}
+
+      # ---- SageVia customer alerts (skipped until its secrets are added) ----
+      - name: Restore customer memory (encrypted)
+        if: ${{ always() && !inputs.test }}
+        uses: actions/cache/restore@v4
+        with:
+          path: customer_state.enc
+          key: customer-state-v1-${{ github.run_id }}
+          restore-keys: customer-state-v1-
+
+      - name: Check customer watches
+        if: ${{ always() && !inputs.test }}
+        env:
+          SAGEVIA_BOT_TOKEN: ${{ secrets.SAGEVIA_BOT_TOKEN }}
+          CUSTOMER_WATCHES_CSV_URL: ${{ secrets.CUSTOMER_WATCHES_CSV_URL }}
+          STATE_KEY: ${{ secrets.STATE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "$SAGEVIA_BOT_TOKEN" ] || [ -z "$CUSTOMER_WATCHES_CSV_URL" ] || [ -z "$STATE_KEY" ]; then
+            echo "customer alerts not set up yet; skipping"
+          else
+            python customers.py
+          fi
+
+      - name: Save customer memory (encrypted)
+        if: ${{ always() && !inputs.test && hashFiles('customer_state.enc') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: customer_state.enc
+          key: customer-state-v1-${{ github.run_id }}
